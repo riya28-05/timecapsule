@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Time Capsule — AI Templates + Motivation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    /* themes + base (same as before, trimmed for brevity-free build) */
+    :root{
+      --bg-grad: radial-gradient(1200px 700px at 80% -10%, rgba(255,255,255,.25) 0%, transparent 60%),
+                 linear-gradient(180deg, #0b0d12, #12162b);
+      --card: rgba(255,255,255,.15); --line: rgba(255,255,255,.25);
+      --text:#f7f8ff; --muted:#dfe3ff; --accent:#82b1ff; --accent2:#a4ffdf;
+      --shadow:0 8px 28px rgba(0,0,0,.25);
+      --font-title: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --font-hw: "Caveat", cursive;
+    }
+    [data-theme="cotton"]{ --bg-grad:radial-gradient(1200px 700px at 80% -10%, rgba(255,255,255,.35) 0%, transparent 60%),linear-gradient(160deg,#ffd1e8,#c3c9ff,#cafff1);--card:rgba(255,255,255,.35);--line:rgba(255,255,255,.55);--text:#2a2a2a;--muted:#4f4f63;--accent:#ff88c2;--accent2:#8ee6d4;--shadow:0 10px 32px rgba(255,137,195,.25) }
+    [data-theme="aurora"]{ --bg-grad:radial-gradient(1000px 600px at 15% -10%, rgba(255,255,255,.4) 0%, transparent 60%),linear-gradient(180deg,#b2f7ef,#9cecfb,#ccabd8);--card:rgba(255,255,255,.30);--line:rgba(255,255,255,.55);--text:#20303a;--muted:#3d5160;--accent:#36b9ff;--accent2:#8affc1 }
+    [data-theme="sakura"]{ --bg-grad:radial-gradient(1100px 650px at 85% -10%, rgba(255,255,255,.35) 0%, transparent 60%),linear-gradient(180deg,#ffe4f0,#ffd6e6,#fff7fb);--card:rgba(255,255,255,.55);--line:rgba(255,180,210,.7);--text:#402737;--muted:#6d4a5a;--accent:#ff7ea0;--accent2:#ffc0d6 }
+    [data-theme="pinkfloyd"]{ --bg-grad:radial-gradient(1200px 700px at 20% -20%, rgba(255,255,255,.08) 0%, transparent 65%),linear-gradient(180deg,#050507,#0b0b11,#12121a),linear-gradient(120deg, rgba(255,0,85,.18), rgba(255,215,0,.18), rgba(0,220,130,.18), rgba(0,160,255,.18), rgba(150,80,255,.18));--card:rgba(8,8,14,.55);--line:rgba(255,255,255,.16);--text:#e9ecff;--muted:#9aa3c7;--accent:#ff3a9e;--accent2:#6ad7ff }
+    [data-theme="etd"]{ --bg-grad:radial-gradient(900px 600px at 85% -10%, rgba(255,255,255,.12) 0%, transparent 60%),linear-gradient(160deg,#0e1411,#1c2621,#2e2a20);--card:rgba(40,44,36,.55);--line:rgba(255,255,255,.18);--text:#f6f5ec;--muted:#cfc9b1;--accent:#b6a16a;--accent2:#78a590 }
+    *{box-sizing:border-box} html,body{height:100%} body{margin:0;color:var(--text);background:var(--bg-grad);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+    .stars,.confetti{position:fixed;inset:0;pointer-events:none;z-index:0}
+    .wrap{position:relative;z-index:1}.container{max-width:1200px;margin:0 auto;padding:28px}
+    h1{font-family:var(--font-title);letter-spacing:.2px;margin:0}
+    header{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+    .card{backdrop-filter:blur(10px) saturate(120%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;padding:10px 14px;color:#fff;cursor:pointer;font-weight:700;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 10px 26px rgba(0,0,0,.18);transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.05)} .btn.secondary{background:rgba(255,255,255,.3);color:var(--text)} .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)} .btn.small{padding:6px 10px;border-radius:10px;font-weight:600}
+    .input,.textarea,.select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.55);color:var(--text)} .textarea{min-height:150px;resize:vertical}
+    .hint{font-size:12px;color:var(--muted)} .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px} .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .space{height:10px}
+    .capsules{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}.capsule{transition:transform .15s ease}.capsule:hover{transform:translateY(-2px)}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.5);border:1px solid var(--line);color:var(--text);font-size:12px;cursor:pointer}.pill.active{outline:2px solid var(--accent)}
+    .envelope{width:42px;height:28px;position:relative;margin-left:8px;transform-origin:center;display:inline-block}.envelope .body{width:100%;height:100%;background:linear-gradient(180deg,#fff,#ffe);border:1px solid #ffd0e6;border-radius:4px}
+    .envelope .flap{position:absolute;top:-1px;left:-1px;right:-1px;height:16px;background:linear-gradient(180deg,#ffd6ea,#fff0f7);clip-path:polygon(0 0,100% 0,50% 100%);border:1px solid #ffd0e6;border-bottom:none;border-top-left-radius:4px;border-top-right-radius:4px;transform-origin:top center;animation:flap 900ms ease-out forwards}
+    @keyframes flap{0%{transform:rotateX(0)}50%{transform:rotateX(75deg)}100%{transform:rotateX(0)}}
+    .hand{font-family:"Caveat",cursive;font-size:22px} @media (max-width:960px){.grid{grid-template-columns:1fr}}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.gallery img{width:100%;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow)}
+  </style>
+</head>
+<body data-theme="cotton">
+  <canvas class="stars" id="stars"></canvas>
+  <canvas class="confetti" id="fx"></canvas>
+
+  <div class="wrap">
+    <div class="container">
+      <header>
+        <div>
+          <h1>🌸 Time Capsule <span class="hand">— to future me</span></h1>
+          <div class="hint">Write a note, seal it with a date, unlock later. Cute vibes, private by default.</div>
+        </div>
+        <div class="toolbar">
+          <select id="theme" class="select" style="max-width:220px">
+            <option value="cotton">🍬 Cotton Candy</option>
+            <option value="aurora">🌈 Aurora</option>
+            <option value="sakura">🌸 Sakura</option>
+            <option value="pinkfloyd">🌈 Pink Floyd (Prism)</option>
+            <option value="etd">🌿 ETD (Earth-Tone Dark)</option>
+          </select>
+          <button class="btn secondary" id="exportBtn">⬇️ Export</button>
+          <label class="btn secondary" for="importFile" style="cursor:pointer">⬆️ Import</label>
+          <input id="importFile" type="file" accept="application/json" style="display:none"/>
+        </div>
+      </header>
+
+      <!-- Banner + Motivation -->
+      <div class="grid" style="margin-bottom:12px">
+        <div class="card row" id="banner" style="display:none; align-items:center">
+          <span>⏱️ Next unlock:</span> <b id="nextTitle"></b>
+          <span>•</span> <span>in <b id="nextETA"></b></span>
+          <button class="btn ghost small" id="scrollList">View</button>
+        </div>
+        <div class="card" id="motivationCard">
+          <div class="row" style="justify-content:space-between">
+            <b>✨ Motivation Corner</b>
+            <span class="hint">Auto-rotates every 1–1.5 mins</span>
+          </div>
+          <div id="motivationContent" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <section class="grid" aria-label="Create a capsule">
+        <div class="card">
+          <label class="hint">Template</label>
+          <select id="tpl" class="select"></select>
+          <div class="space"></div>
+          <label class="hint">Title</label>
+          <input id="title" class="input" placeholder="e.g., Dear 2026 me 💌"/>
+          <div class="space"></div>
+          <label class="hint">Message</label>
+          <textarea id="body" class="textarea" placeholder="Write something kind, bold, or curious…"></textarea>
+        </div>
+        <div class="card">
+          <div class="grid">
+            <div>
+              <label class="hint">Unlock date</label>
+              <input id="date" class="input" type="date"/>
+            </div>
+            <div>
+              <label class="hint">Time (optional)</label>
+              <input id="time" class="input" type="time"/>
+            </div>
+          </div>
+          <div class="space"></div>
+          <label class="hint">Tags <span class="hand">add emojis!</span></label>
+          <input id="tags" class="input" placeholder="e.g., 🌸 gratitude, 🚀 goals, 💡 idea"/>
+          <div class="space"></div>
+          <div class="row">
+            <button class="btn" id="createBtn">Seal Capsule <span class="envelope"><span class="body"></span><span class="flap"></span></span></button>
+            <button class="btn ghost" id="icsBtn" title="Download calendar reminder for selected date">🗓️ Add Calendar</button>
+          </div>
+          <div class="space"></div>
+          <div class="hint">Lives only in this browser (localStorage). Export to back up.</div>
+        </div>
+      </section>
+
+      <div class="space"></div>
+
+      <!-- NEW: AI Template Builder -->
+      <section class="card">
+        <div class="row" style="justify-content:space-between">
+          <b>🧠 AI Template Builder</b>
+          <span class="hint">Describe the template you want. AI drafts it, you can tweak & save.</span>
+        </div>
+        <div class="grid" style="margin-top:10px">
+          <div>
+            <label class="hint">What do you want? (e.g., “a quarterly OKR review with bullet checkboxes and reflection prompts”)</label>
+            <textarea id="aiPrompt" class="textarea" placeholder="Describe your dream template…"></textarea>
+          </div>
+          <div>
+            <label class="hint">Suggested name</label>
+            <input id="aiName" class="input" placeholder="AI fills this in…" />
+            <div class="space"></div>
+            <button class="btn" id="aiGen">✨ Generate with AI</button>
+            <button class="btn ghost" id="aiSave" style="margin-left:8px">💾 Save to Templates</button>
+            <div class="space"></div>
+            <div id="aiStatus" class="hint"></div>
+          </div>
+        </div>
+        <div class="space"></div>
+        <label class="hint">AI output</label>
+        <textarea id="aiBody" class="textarea" placeholder="AI will write the template here. You can edit before saving."></textarea>
+      </section>
+
+      <div class="space"></div>
+
+      <!-- Custom Templates Manager -->
+      <section class="card">
+        <div class="row" style="justify-content:space-between">
+          <b>🧩 Custom Templates</b>
+          <span class="hint">Create your own and they’ll appear in the dropdown above.</span>
+        </div>
+        <div class="grid" style="margin-top:10px">
+          <div>
+            <label class="hint">Template name</label>
+            <input id="ctName" class="input" placeholder="e.g., 6-Month Reset"/>
+          </div>
+          <div>
+            <label class="hint">Quick actions</label>
+            <div class="row">
+              <button class="btn small" id="ctSave">Save Template</button>
+              <button class="btn ghost small" id="ctReset">Clear</button>
+            </div>
+          </div>
+        </div>
+        <div class="space"></div>
+        <label class="hint">Template content</label>
+        <textarea id="ctBody" class="textarea" placeholder="Type your template text here… Use emojis, bullets, anything you like."></textarea>
+        <div class="space"></div>
+        <div id="ctList" class="row"></div>
+      </section>
+
+      <div class="space"></div>
+
+      <!-- Search & filters -->
+      <section class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="row" style="flex:1;min-width:260px">
+            <div class="row" style="flex:1">
+              <span>🔎</span>
+              <input id="search" class="input" placeholder="Search title or tags… (try 🌸 or 🚀)"/>
+            </div>
+            <div class="card" style="padding:8px 12px">🕒 <span id="clock"></span></div>
+          </div>
+          <div id="tagChips" class="row"></div>
+        </div>
+      </section>
+
+      <div class="space"></div>
+
+      <!-- Capsules -->
+      <section id="list" class="capsules"></section>
+
+      <!-- Motivation Manager -->
+      <section class="card" style="margin-top:12px">
+        <div class="row" style="justify-content:space-between">
+          <b>💖 Add Motivation (quote / post / image)</b>
+          <span class="hint">These rotate in the Motivation Corner.</span>
+        </div>
+        <div class="grid" style="margin-top:10px">
+          <div>
+            <label class="hint">Type</label>
+            <select id="mvType" class="select">
+              <option value="quote">Quote</option>
+              <option value="post">Post (short text)</option>
+              <option value="image">Image (URL)</option>
+            </select>
+          </div>
+          <div>
+            <label class="hint">Author / Source (optional)</label>
+            <input id="mvAuthor" class="input" placeholder="e.g., Maya Angelou"/>
+          </div>
+        </div>
+        <div class="space"></div>
+        <div class="grid">
+          <div>
+            <label class="hint">Text (quote/post)</label>
+            <textarea id="mvText" class="textarea" placeholder="What inspires you today?"></textarea>
+          </div>
+          <div>
+            <label class="hint">Image URL (optional)</label>
+            <input id="mvImg" class="input" placeholder="https://… (shown if provided)"/>
+            <div class="space"></div>
+            <div class="row">
+              <button class="btn small" id="mvAdd">Add</button>
+              <button class="btn ghost small" id="mvClear">Clear</button>
+            </div>
+          </div>
+        </div>
+        <div class="space"></div>
+        <div id="mvGallery" class="gallery"></div>
+      </section>
+
+      <footer style="margin-top:12px">
+        <div>🔒 Private — nothing leaves your browser (except when you click “Generate with AI”, which goes to <code>/api/generate-template</code> on your server).</div>
+        <div class="hand">be kind to future you 🌷</div>
+      </footer>
+    </div>
+  </div>
+
+<script>
+  /* ---------- STATE & KEYS ---------- */
+  const LS_CAPS = 'tc_capsules_v3';
+  const LS_THEME = 'tc_theme';
+  const LS_TPLS = 'tc_custom_templates_v2';
+  const LS_MOTIV = 'tc_motivation_v1';
+  let capsules = load(LS_CAPS, []);
+  let customTemplates = load(LS_TPLS, []);
+  let motivation = load(LS_MOTIV, defaultMotivation());
+  let celebrate = new Set();
+  let activeTag = '';
+
+  function load(key, fallback){ try{ return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }catch{ return fallback; } }
+  function save(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+  /* ---------- THEME ---------- */
+  const themeSel = document.getElementById('theme');
+  const savedTheme = localStorage.getItem(LS_THEME) || 'cotton';
+  document.body.setAttribute('data-theme', savedTheme);
+  themeSel.value = savedTheme;
+  themeSel.addEventListener('change', ()=>{ document.body.setAttribute('data-theme', themeSel.value); localStorage.setItem(LS_THEME, themeSel.value); });
+
+  /* ---------- CLOCK ---------- */
+  const qClock = document.getElementById('clock');
+  function tickClock(){ qClock.textContent = new Date().toLocaleString(); }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ---------- BASE TEMPLATES ---------- */
+  const baseTemplates = [
+    { id:'goal90', name:'🚀 90-Day Goal Letter', body:`Dear future me,
+
+For the next 90 days I’m focusing on:
+1) 🚀
+2) 🔁
+3) 🧠
+
+Daily habits I’ll keep:
+•
+•
+•
+
+When you read this: celebrate the progress 💫` },
+    { id:'gratitude', name:'🫶 Gratitude Note', body:`Dear future me,
+
+Today I’m grateful for:
+1) 🌸
+2) ☀️
+3) 🫶
+
+Keep noticing small, lovely things.` },
+    { id:'checkin', name:'📅 Monthly Check-in', body:`Monthly Check-in
+
+Energy:  /10
+Focus:   /10
+Wins:
+•
+•
+•
+
+Next month I’ll improve:
+•
+•
+•` },
+    { id:'yearAhead', name:'📆 Year-Ahead Letter', body:`By this time next year, I will have:
+1)
+2)
+3)
+
+What I did consistently:
+•
+•
+•
+
+Reminder: progress > perfection.` },
+    { id:'bigDecision', name:'🧭 Big Decision Framework', body:`The decision:
+
+Options:
+A)
+B)
+C)
+
+Upsides / Downsides:
+•
+•
+•
+
+Principles I’ll follow:
+•
+•
+•
+
+Default choice if stuck:` },
+    { id:'habitContract', name:'🧩 Habit Contract (30-Day)', body:`One daily habit:
+I will (when/where):
+
+Why it matters:
+•
+
+Minimum version on bad days:
+•
+
+Reward / streak:
+□□□□ □□□□ □□□□ □□□□ □□□□` },
+    { id:'careerVision', name:'🏁 Career Vision (3-Year)', body:`I’m known for:
+•
+
+Skills I’ve mastered:
+•
+
+Signature projects:
+•
+
+Network & mentors:
+•
+
+One sentence vision:` },
+    { id:'weeklyReview', name:'🗒️ Weekly Review', body:`Top 3 wins:
+1)
+2)
+3)
+
+What drained energy:
+•
+
+What I’ll change next week:
+•
+
+Gratitude:
+•` },
+    { id:'kindNote', name:'💌 Kind Note to Self', body:`Hey you,
+You made it here. Remember:
+• Rest isn’t a reward.
+• Consistency beats intensity.
+• You’re allowed to take up space.
+
+With love,
+Me 💌` },
+  ];
+
+  function refreshTemplateDropdown(){
+    const qTpl = document.getElementById('tpl');
+    qTpl.innerHTML = '';
+    const none = document.createElement('option'); none.value=''; none.textContent='— Choose a template —'; qTpl.appendChild(none);
+    [...baseTemplates, ...customTemplates.map((t,i)=> ({id:'custom_'+i, ...t}))].forEach(t=>{
+      const opt = document.createElement('option'); opt.value = t.id; opt.textContent = t.name; opt.dataset.body = t.body;
+      qTpl.appendChild(opt);
+    });
+  }
+
+  /* ---------- DOM REFS ---------- */
+  const qTpl   = document.getElementById('tpl');
+  const qTitle = document.getElementById('title');
+  const qBody  = document.getElementById('body');
+  const qDate  = document.getElementById('date');
+  const qTime  = document.getElementById('time');
+  const qTags  = document.getElementById('tags');
+  const qCreate= document.getElementById('createBtn');
+  const qIcs   = document.getElementById('icsBtn');
+  const qSearch= document.getElementById('search');
+  const qList  = document.getElementById('list');
+  const qTagChips = document.getElementById('tagChips');
+  const banner = document.getElementById('banner');
+  const nextTitle = document.getElementById('nextTitle');
+  const nextETA   = document.getElementById('nextETA');
+  document.getElementById('scrollList').addEventListener('click', ()=> qList.scrollIntoView({behavior:'smooth'}));
+
+  qTpl.addEventListener('change', ()=>{
+    const opt = qTpl.options[qTpl.selectedIndex];
+    const body = opt?.dataset?.body || '';
+    if (body) qBody.value = body;
+  });
+
+  /* ---------- CREATE CAPSULE ---------- */
+  qCreate.addEventListener('click', ()=>{
+    const title = qTitle.value.trim();
+    const body  = qBody.value.trim();
+    const d     = qDate.value;
+    const t     = qTime.value || '00:00';
+    const tags  = qTags.value.split(',').map(s=>s.trim()).filter(Boolean);
+    if (!title || !body || !d){ alert('Title, message, and date are required 🌷'); return; }
+    const unlockAt = Date.parse(`${d}T${t}`); if (Number.isNaN(unlockAt)){ alert('Please set a valid date/time ✨'); return; }
+    const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+    const capsule = { id, title, body, unlockAt, createdAt: Date.now(), tags };
+    capsules.unshift(capsule); save(LS_CAPS, capsules); render(true); replayEnvelope();
+    qTitle.value=''; qBody.value=''; qDate.value=''; qTime.value=''; qTags.value='';
+  });
+
+  /* ---------- CALENDAR (.ics) ---------- */
+  qIcs.addEventListener('click', ()=>{
+    const d = qDate.value; const t = qTime.value || '00:00';
+    if (!d){ alert('Pick a date first 🗓️'); return; }
+    const dt = new Date(`${d}T${t}`);
+    const title = (qTitle.value.trim() || 'Open your Time Capsule').replace(/\n/g,' ');
+    downloadICS(title, dt);
+  });
+
+  /* ---------- EXPORT / IMPORT (capsules only) ---------- */
+  document.getElementById('exportBtn').addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(capsules, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `time-capsules-${new Date().toISOString()}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('importFile').addEventListener('change', (e)=>{
+    const file = e.target.files?.[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const data = JSON.parse(String(reader.result));
+        if (!Array.isArray(data)) throw new Error('Invalid file');
+        capsules = data; save(LS_CAPS, capsules); render(true);
+      }catch{ alert('Invalid file'); }
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- SEARCH & TAG FILTER ---------- */
+  qSearch.addEventListener('input', render);
+  function setActiveTag(tag){ activeTag = (activeTag === tag ? '' : tag); render(); }
+
+  /* ---------- CUSTOM TEMPLATES MANAGER ---------- */
+  const ctName = document.getElementById('ctName');
+  const ctBody = document.getElementById('ctBody');
+  const ctSave = document.getElementById('ctSave');
+  const ctReset= document.getElementById('ctReset');
+  const ctList = document.getElementById('ctList');
+
+  ctSave.addEventListener('click', ()=>{
+    const name = ctName.value.trim(); const body = ctBody.value.trim();
+    if (!name || !body){ alert('Template name and content required.'); return; }
+    customTemplates.push({ name, body }); save(LS_TPLS, customTemplates);
+    ctName.value=''; ctBody.value=''; drawCustomTemplates(); refreshTemplateDropdown(); alert('Saved!');
+  });
+  ctReset.addEventListener('click', ()=>{ ctName.value=''; ctBody.value=''; });
+
+  function drawCustomTemplates(){
+    ctList.innerHTML = '';
+    customTemplates.forEach((t, idx)=>{
+      const chip = document.createElement('div'); chip.className='pill'; chip.textContent = '📌 '+t.name;
+      const del = document.createElement('button'); del.className='btn ghost small'; del.textContent='Delete';
+      del.onclick = ()=>{ customTemplates.splice(idx,1); save(LS_TPLS, customTemplates); drawCustomTemplates(); refreshTemplateDropdown(); };
+      const row = document.createElement('div'); row.className='row'; row.append(chip, del);
+      ctList.append(row);
+    });
+  }
+
+  /* ---------- AI TEMPLATE BUILDER (calls /api/generate-template) ---------- */
+  const aiPrompt = document.getElementById('aiPrompt');
+  const aiName = document.getElementById('aiName');
+  const aiBody = document.getElementById('aiBody');
+  const aiGen = document.getElementById('aiGen');
+  const aiSave = document.getElementById('aiSave');
+  const aiStatus = document.getElementById('aiStatus');
+
+  aiGen.addEventListener('click', async ()=>{
+    const prompt = aiPrompt.value.trim();
+    if (!prompt){ alert('Tell the AI what to create 🙂'); return; }
+    aiStatus.textContent = 'Thinking… (calling /api/generate-template)';
+    aiGen.disabled = true;
+    try{
+      const res = await fetch('/api/generate-template', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ prompt })
+      });
+      if(!res.ok){
+        const msg = await res.text();
+        throw new Error('Server error: '+msg);
+      }
+      const data = await res.json();
+      aiName.value = data.name || 'Custom Template';
+      aiBody.value = data.body || '';
+      aiStatus.textContent = 'Draft ready ✨ — tweak if you want, then click “Save to Templates”.';
+    }catch(e){
+      aiStatus.textContent = 'Failed: '+ e.message;
+    }finally{
+      aiGen.disabled = false;
+    }
+  });
+
+  aiSave.addEventListener('click', ()=>{
+    const name = (aiName.value.trim() || 'Custom Template');
+    const body = aiBody.value.trim();
+    if(!body){ alert('Nothing to save yet. Generate first!'); return; }
+    customTemplates.push({ name, body }); save(LS_TPLS, customTemplates);
+    drawCustomTemplates(); refreshTemplateDropdown();
+    aiStatus.textContent = 'Saved to Templates ✅';
+  });
+
+  /* ---------- MOTIVATION: DATA + UI ---------- */
+  function defaultMotivation(){
+    return [
+      { type:'quote', text:'Little by little, a little becomes a lot.', author:'Tanzanian Proverb' },
+      { type:'quote', text:'What you do every day matters more than what you do once in a while.', author:'Gretchen Rubin' },
+      { type:'post',  text:'Future you is cheering for present you. Take one tiny step today. 🌱', author:'' },
+      { type:'image', img:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=60', author:'Unsplash – mountains' },
+      { type:'image', img:'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1200&q=60', author:'Unsplash – sunrise' },
+    ];
+  }
+
+  const mvType = document.getElementById('mvType');
+  const mvAuthor = document.getElementById('mvAuthor');
+  const mvText = document.getElementById('mvText');
+  const mvImg = document.getElementById('mvImg');
+  const mvAdd = document.getElementById('mvAdd');
+  const mvClear = document.getElementById('mvClear');
+  const mvGallery = document.getElementById('mvGallery');
+  const motivationContent = document.getElementById('motivationContent');
+
+  mvAdd.addEventListener('click', ()=>{
+    const type = mvType.value; const author = mvAuthor.value.trim();
+    const text = mvText.value.trim(); const img = mvImg.value.trim();
+    if (type==='image' && !img){ alert('Image URL required for type "image".'); return; }
+    if ((type==='quote' || type==='post') && !text){ alert('Please add some text.'); return; }
+    motivation.unshift({ type, author, text, img }); save(LS_MOTIV, motivation);
+    mvAuthor.value=''; mvText.value=''; mvImg.value=''; drawMotivationGallery(); alert('Added to Motivation!');
+  });
+  mvClear.addEventListener('click', ()=>{ mvAuthor.value=''; mvText.value=''; mvImg.value=''; });
+
+  function drawMotivationGallery(){
+    mvGallery.innerHTML = '';
+    motivation.slice(0,12).forEach((item)=>{
+      if (item.type==='image' && item.img){
+        const a = document.createElement('a'); a.href=item.img; a.target='_blank'; a.rel='noopener';
+        const img = document.createElement('img'); img.src=item.img; img.alt=item.author||'image';
+        a.append(img); mvGallery.append(a);
+      } else {
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `<div style="font-weight:600">${item.type==='quote'?'“'+esc(item.text)+'”':esc(item.text)}</div>
+                          <div class="hint" style="margin-top:4px">${esc(item.author||'')}</div>`;
+        mvGallery.append(card);
+      }
+    });
+  }
+
+  // Motivation Corner rotation 60–90s
+  let motIdx = 0;
+  function renderMotivation(){
+    if (motivation.length===0){ motivationContent.innerHTML = '<div class="hint">Add something inspiring below ✨</div>'; return; }
+    const m = motivation[motIdx % motivation.length]; motIdx++;
+    if (m.type==='image' && m.img){
+      motivationContent.innerHTML = `<div class="card" style="padding:8px">
+        <img src="${esc(m.img)}" alt="${esc(m.author||'inspiration')}" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;border:1px solid var(--line)"/>
+        <div class="hint" style="margin-top:6px">${esc(m.author||'')}</div>
+      </div>`;
+    } else {
+      const text = esc(m.text||''); const isQuote = m.type==='quote';
+      motivationContent.innerHTML = `<div class="card">
+        <div style="font-weight:700">${isQuote?'“'+text+'”':text}</div>
+        <div class="hint" style="margin-top:6px">${esc(m.author||'')}</div>
+      </div>`;
+    }
+  }
+  function scheduleMotivation(){ renderMotivation(); const next = Math.floor(60000 + Math.random()*30000); setTimeout(scheduleMotivation, next); }
+
+  /* ---------- LIST RENDER ---------- */
+  function render(fresh=false){
+    // tags
+    const tagsAll = Array.from(new Set(capsules.flatMap(c=>c.tags||[]))).slice(0,16);
+    qTagChips.innerHTML=''; tagsAll.forEach(tag=>{
+      const chip=document.createElement('button'); chip.className='pill'+(tag===activeTag?' active':''); chip.textContent=(tag.startsWith('#')?tag:'# '+tag);
+      chip.onclick=()=>setActiveTag(tag); qTagChips.appendChild(chip);
+    });
+    // filter sort
+    const q = qSearch.value.trim().toLowerCase();
+    const list = capsules.slice().sort((a,b)=> b.unlockAt - a.unlockAt)
+      .filter(c => (!q || c.title.toLowerCase().includes(q) || (c.tags||[]).some(t=>t.toLowerCase().includes(q))))
+      .filter(c => (!activeTag || (c.tags||[]).includes(activeTag)));
+
+    // banner
+    const future = capsules.filter(c=>Date.now()<c.unlockAt).sort((a,b)=> a.unlockAt - b.unlockAt);
+    if (future.length){ banner.style.display=''; nextTitle.textContent=future[0].title; nextETA.textContent=timeLeft(future[0].unlockAt); } else { banner.style.display='none'; }
+
+    // cards
+    qList.innerHTML='';
+    list.forEach(c=>{
+      const locked = Date.now() < c.unlockAt;
+      const wrap = document.createElement('div'); wrap.className='card capsule';
+
+      const head = document.createElement('div'); head.className='row'; head.style.justifyContent='space-between';
+      const left = document.createElement('div');
+      left.innerHTML = `<div style="font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center">
+        ${locked?'🔒':'✨'} ${esc(c.title)}</div>
+        <div class="hint" style="margin-top:4px">Unlocks ${new Date(c.unlockAt).toLocaleString()}</div>`;
+      const del = button('🗑 Delete','btn ghost small'); del.onclick=()=>{ capsules = capsules.filter(x=>x.id!==c.id); save(LS_CAPS, capsules); render(); };
+      head.append(left, del); wrap.append(head);
+
+      const meta = document.createElement('div'); meta.className='hint'; meta.style.marginTop='8px';
+      meta.textContent = locked ? (timeLeft(c.unlockAt)+' left') : 'Ready to open 🎉'; wrap.append(meta);
+
+      if ((c.tags||[]).length){
+        const tagsRow = document.createElement('div'); tagsRow.className='row'; tagsRow.style.marginTop='6px';
+        (c.tags||[]).forEach(t=>{ const pill=document.createElement('span'); pill.className='pill'; pill.textContent=(t.startsWith('#')?t:'# '+t); pill.onclick=()=>{activeTag=t; render();}; tagsRow.appendChild(pill); });
+        wrap.append(tagsRow);
+      }
+
+      if (!locked){
+        if (!celebrate.has(c.id) && !fresh){ confetti(); celebrate.add(c.id); }
+        const body = document.createElement('div'); body.className='input'; body.style.whiteSpace='pre-wrap'; body.style.marginTop='8px';
+        body.textContent = c.body || '(no content)'; wrap.append(body);
+      } else {
+        const openBtn = button('💫 Open (when unlocked)','btn secondary'); openBtn.disabled=true; openBtn.style.marginTop='8px'; wrap.append(openBtn);
+      }
+
+      const tail = document.createElement('div'); tail.className='hint'; tail.style.marginTop='8px';
+      tail.textContent = `Created ${new Date(c.createdAt||Date.now()).toLocaleString()} · ID ${String(c.id).slice(0,8)}…`; wrap.append(tail);
+
+      const icsRow = document.createElement('div'); icsRow.className='row'; icsRow.style.marginTop='8px';
+      const icsBtn = button('🗓️ Add Calendar','btn ghost small'); icsBtn.onclick=()=>downloadICS(c.title,new Date(c.unlockAt)); icsRow.appendChild(icsBtn); wrap.append(icsRow);
+
+      qList.append(wrap);
+    });
+  }
+
+  /* ---------- UTIL ---------- */
+  function button(label, cls){ const b=document.createElement('button'); b.className=cls; b.textContent=label; return b; }
+  function esc(s){ return String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+  function timeLeft(ts){ const ms=ts-Date.now(); if(ms<=0) return '0s'; const s=Math.floor(ms/1000), m=Math.floor(s/60), h=Math.floor(m/60), d=Math.floor(h/24);
+    const parts=[]; if(d) parts.push(d+'d'); if(h%24) parts.push((h%24)+'h'); if(m%60 && !d) parts.push((m%60)+'m'); if(s%60 && !d && !h) parts.push((s%60)+'s'); return parts.join(' ');
+  }
+  function toICS(dt){ const pad=n=>String(n).padStart(2,'0'); return dt.getUTCFullYear()+pad(dt.getUTCMonth()+1)+pad(dt.getUTCDate())+'T'+pad(dt.getUTCHours())+pad(dt.getUTCMinutes())+'00Z'; }
+  function escapeICS(s){ return String(s).replace(/([,;])/g,'\\$1').replace(/\n/g,'\\n'); }
+  function downloadICS(title, date){
+    const ics=`BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//TimeCapsule//EN
+BEGIN:VEVENT
+UID:${Date.now()}@timecapsule.local
+DTSTAMP:${toICS(new Date())}
+DTSTART:${toICS(date)}
+SUMMARY:${escapeICS(title||'Open your Time Capsule')}
+DESCRIPTION:${escapeICS('Remember to open your capsule.')}
+END:VEVENT
+END:VCALENDAR`;
+    const blob=new Blob([ics],{type:'text/calendar'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='time-capsule-reminder.ics'; a.click(); URL.revokeObjectURL(a.href);
+  }
+  function replayEnvelope(){ const flap=document.querySelector('.envelope .flap'); if(!flap) return; flap.style.animation='none'; flap.offsetHeight; flap.style.animation='flap 900ms ease-out forwards'; }
+
+  /* ---------- CONFETTI ---------- */
+  function confetti(){
+    const c=document.getElementById('fx'); const ctx=c.getContext('2d',{alpha:true});
+    c.width=innerWidth; c.height=innerHeight;
+    const parts=Array.from({length:140},()=>({x:Math.random()*c.width,y:-10-Math.random()*c.height*.2,r:2+Math.random()*4,vx:(Math.random()-.5)*2,vy:1+Math.random()*3,hue:280+Math.random()*120,a:1}));
+    let t=0; (function loop(){ ctx.clearRect(0,0,c.width,c.height);
+      parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.02; p.a-=0.006; ctx.fillStyle=`hsla(${p.hue},95%,65%,${Math.max(p.a,0)})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); });
+      t++; if(t<220) requestAnimationFrame(loop); else ctx.clearRect(0,0,c.width,c.height);
+    })();
+  }
+
+  /* ---------- STARS ---------- */
+  const starCanvas=document.getElementById('stars'); const sctx=starCanvas.getContext('2d',{alpha:true});
+  function resizeStars(){ starCanvas.width=innerWidth; starCanvas.height=innerHeight; }
+  window.addEventListener('resize', resizeStars); resizeStars();
+  const stars=Array.from({length:100},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.6+0.4,p:Math.random()*Math.PI*2,s:0.002+Math.random()*0.003}));
+  (function starLoop(){ sctx.clearRect(0,0,starCanvas.width,starCanvas.height);
+    for(const st of stars){ st.p+=st.s; const tw=0.5+Math.sin(st.p)*0.5; sctx.fillStyle=`rgba(255,255,255,${0.2+tw*0.6})`; sctx.beginPath(); sctx.arc(st.x,st.y,st.r,0,Math.PI*2); sctx.fill(); }
+    requestAnimationFrame(starLoop);
+  })();
+
+  /* ---------- TICK ---------- */
+  setInterval(()=> {
+    const before = new Set(capsules.filter(c=>Date.now()<c.unlockAt).map(c=>c.id));
+    render(); // no renderMotivation here
+    const after = new Set(capsules.filter(c=>Date.now()<c.unlockAt).map(c=>c.id));
+    capsules.forEach(c=>{ if (!after.has(c.id) && before.has(c.id) && !celebrate.has(c.id)){ confetti(); celebrate.add(c.id); } });
+  }, 1000);
+
+  /* ---------- FIRST PAINT ---------- */
+  refreshTemplateDropdown();
+  drawCustomTemplates();
+  drawMotivationGallery();
+  scheduleMotivation();
+  render(true);
+</script>
+</body>
+</html>
